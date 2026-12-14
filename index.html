@@ -382,7 +382,7 @@
           stimulus:
             '<div class="kc-qwrap">' +
               '<div class="kc-qprompt">Write your Unique ID Code here:</div>' +
-              '<div class="kc-qsub">Use letters and/or numbers.</div>' +
+              '<div class="kc-qsub">Your unique ID contains letters AND numbers.</div>' +
               '<input id="kc-pid-input" class="kc-textbox" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" />' +
             '</div>',
           choices: ['Continue'],
@@ -394,16 +394,14 @@
             var btn = document.getElementById('kc-pid-continue');
             if (!input || !btn) return;
 
-            function update() {
-              var v = (input.value || '').trim();
-              if (v.length > 0) {
-                btn.disabled = false;
-                btn.style.display = '';
-              } else {
-                btn.disabled = true;
-                btn.style.display = 'none';
-              }
-            }
+function update() {
+  var v = (input.value || '').trim();
+  // at least one letter, at least one number, and nothing else
+  var isValid = /^(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9]+$/.test(v);
+
+  btn.disabled = !isValid;
+  btn.style.display = isValid ? '' : 'none';
+}
 
             input.addEventListener('input', update);
             input.addEventListener('keydown', function(e){
