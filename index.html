@@ -376,31 +376,67 @@
       }
 
       // ======= SURVEY TRIAL BUILDERS =======
-      function makePidEntryTrial() {
-        return {
-          type: 'html-button-response',
-          stimulus:
-            '<div class="kc-qwrap">' +
-              '<div class="kc-qprompt">Write your Unique ID Code here:</div>' +
-              '<div class="kc-qsub">Your unique ID contains letters AND numbers.</div>' +
-              '<input id="kc-pid-input" class="kc-textbox" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" />' +
-            '</div>',
-          choices: ['Continue'],
-          button_html: '<button class="jspsych-btn" id="kc-pid-continue" disabled style="display:none">%choice%</button>',
-          response_ends_trial: false,
-          data: { kc_trial: 'pid_entry' },
-          on_load: function() {
-            var input = document.getElementById('kc-pid-input');
-            var btn = document.getElementById('kc-pid-continue');
-            if (!input || !btn) return;
+    function makePidEntryTrial() {
+  var boxStyle = 'font-size:1.2rem; padding:10px; border-radius:8px; border:2px solid rgba(0,0,0,0.2);';
 
-function update() {
-  var v = (input.value || '').trim();
-  // at least one letter, at least one number, and nothing else
-  var isValid = /^(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9]+$/.test(v);
+  return {
+    type: 'html-button-response',
+    stimulus:
+      '<div class="kc-qwrap">' +
+        '<div class="kc-qprompt">Write your Unique ID Code here:</div>' +
+        '<div class="kc-qsub">Use both letters and numbers (spaces are OK).</div>' +
+        '<input id="kc-pid-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" style="' + boxStyle + '" />' +
 
-  btn.disabled = !isValid;
-  btn.style.display = isValid ? '' : 'none';
+        '<div class="kc-qprompt" style="margin-top:32px;">What grade are you in? Write below.</div>' +
+        '<input id="kc-grade-input" type="text" autocomplete="off" spellcheck="false" style="' + boxStyle + ' margin-bottom:20px;" />' +
+      '</div>',
+    choices: ['Continue'],
+    button_html: '<button class="jspsych-btn" id="kc-pid-continue" disabled style="display:none">%choice%</button>',
+    response_ends_trial: false,
+    data: { kc_trial: 'pid_entry' },
+    on_load: function() {
+      var input = document.getElementById('kc-pid-input');
+      var gradeInput = document.getElementById('kc-grade-input');
+      var btn = document.getElementById('kc-pid-continue');
+      if (!input || !gradeInput || !btn) return;
+
+      function update() {
+        var id = input.value.trim();
+        var grade = gradeInput.value.trim();
+
+        // ID: must have a letter AND a number
+        var idValid = /^(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9 ]+$/.test(id);
+        // Grade: letters, numbers, or both
+        var gradeValid = /^[A-Za-z0-9 ]+$/.test(grade);
+
+        var allValid = idValid && gradeValid;
+        btn.disabled = !allValid;
+        btn.style.display = allValid ? '' : 'none';
+      }
+
+      function onEnter(e) {
+        if (e.key === 'Enter') { e.preventDefault(); if (!btn.disabled) btn.click(); }
+      }
+
+      [input, gradeInput].forEach(function(box){
+        box.addEventListener('input', update);
+        box.addEventListener('keydown', onEnter);
+      });
+
+      btn.addEventListener('click', function(){
+        participantId = input.value.trim();
+        window.KC_SURVEY.grade = gradeInput.value.trim(); // sent to Google Sheets
+        try { jsPsych.data.addProperties({ participantId: participantId, grade: window.KC_SURVEY.grade }); } catch(e){}
+        try { jsPsych.finishTrial(); } catch(e){}
+      });
+
+      try { input.focus(); } catch(e){}
+    },
+    on_finish: function(data) {
+      data.participantId = participantId;
+      data.grade = window.KC_SURVEY.grade;
+    }
+  };
 }
 
             input.addEventListener('input', update);
