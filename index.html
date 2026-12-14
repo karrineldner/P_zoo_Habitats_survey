@@ -439,24 +439,6 @@
   };
 }
 
-            input.addEventListener('input', update);
-            input.addEventListener('keydown', function(e){
-              if (e.key === 'Enter') { e.preventDefault(); if (!btn.disabled) btn.click(); }
-            });
-
-            btn.addEventListener('click', function(){
-              participantId = (input.value || '').trim();
-              try { jsPsych.data.addProperties({ participantId: participantId }); } catch(e){}
-              try { jsPsych.finishTrial(); } catch(e){}
-            });
-
-            try { input.focus(); } catch(e){}
-          },
-          on_finish: function(data) {
-            data.participantId = participantId;
-          }
-        };
-      }
 function kcPlayAudio(src) {
   if (!src) return;
   try {
